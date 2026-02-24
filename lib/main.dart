@@ -37,5 +37,56 @@ class NFCReaderScreen extends StatefulWidget {
     super.initState();
     _checkNFCAvailability();
   }
-}
 
+  void _checkNFCAvailability() async {
+  bool isAvailable = await NfcManager.instance.isAvailable();
+  if (!isAvailable) {
+    setState(() {
+      _nfcIds.add("NFC tidak tersedia pada perangkat ini");
+    });
+  }
+
+    void _startNFCScan() {
+    if (_isScanning) return;  // Cegah double scanning
+    setState(() {
+      _isScanning = true;
+      _progressValue = 0.2;
+      _statusColor = Colors.orange;
+      _statusText = "Scanning NFC...";
+    });
+  }
+
+    NfcManager.instance.startSession(
+      onDiscovered: (NfcTag tag) async {
+        var nfcData = tag.data;
+        String? nfcId = nfcData['nfca']?['identifier']?.toString();
+        String timeStamp = DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
+
+        if (nfcId != null) {
+          setState(() {
+            _nfcIds.insert(0, "$timeStamp - NFC ID: $nfcId");
+            _progressValue = 1.0;
+            _statusColor = Colors.green;
+            _statusText = "Kartu berhasil dibaca!";
+          });
+        } else {
+          setState(() {
+            _nfcIds.insert(0, "$timeStamp - Tidak dapat membaca ID NFC");
+            _progressValue = 1.0;
+            _statusColor = Colors.red;
+            _statusText = "Gagal membaca kartu";
+          });
+        }
+      },
+    );
+  }
+  void _stopNFCScan() async {
+    await NfcManager.instance.stopSession();
+    setState(() {
+      _isScanning = false;
+      _progressValue = 0.0;
+      _statusColor = Colors.blue;
+      _statusText = "Tekan tombol untuk memulai pemindaian";
+    });
+  }
+}
