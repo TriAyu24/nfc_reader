@@ -45,8 +45,9 @@ class NFCReaderScreen extends StatefulWidget {
       _nfcIds.add("NFC tidak tersedia pada perangkat ini");
     });
   }
+  
 
-    void _startNFCScan() {
+  void _startNFCScan() {
     if (_isScanning) return;  // Cegah double scanning
     setState(() {
       _isScanning = true;
@@ -120,9 +121,157 @@ class NFCReaderScreen extends StatefulWidget {
                 color: _isScanning ? Colors.orange : Colors.grey,
               ),
               child: Icon(Icons.nfc, size: 50, color: Colors.white),
-            )
+            ),
             // Indikator scanning
+                // ================= INDIKATOR SCANNING =================
+          AnimatedContainer(
+            duration: Duration(seconds: 1), // Animasi perubahan warna
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle, // Bentuk lingkaran
+              color: _isScanning
+                  ? Colors.orangeAccent // Warna saat scanning aktif
+                  : Colors.grey,        // Warna saat idle
+            ),
+            child: Icon(
+              Icons.nfc,          // Icon NFC
+              size: 50,
+              color: Colors.white,
+            ),
+          ),
+
+          SizedBox(height: 20),
+
+          // ================= PROGRESS BAR =================
+          LinearProgressIndicator(
+            value: _progressValue, // Nilai progress (0.0 - 1.0)
+            minHeight: 8,          // Ketebalan bar
+            backgroundColor: Colors.grey, // Warna background
+            color: _statusColor,   // Warna progress mengikuti status
+          ),
+
+          SizedBox(height: 20),
+
+          // ================= HISTORY LIST =================
+          Expanded(
+            // Mengisi sisa ruang layar
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white, // Background list
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black12, // Bayangan halus
+                    blurRadius: 5,
+                  )
+                ],
+              ),
+
+              child: ListView.builder(
+                padding: EdgeInsets.all(10),
+                itemCount: _nfcIds.length, // Jumlah history NFC
+                itemBuilder: (context, index) {
+
+                  String entry = _nfcIds[index]; // Data history
+                  
+                  // Memisahkan timestamp & NFC ID
+                  List<String> parts = entry.split(' - NFC ID: ');
+                  String timeStamp = parts[0];
+                  String nfcId = parts.length > 1
+                      ? parts[1]
+                      : "Tidak dapat membaca ID NFC";
+
+                  return Card(
+                    elevation: 3, // Tinggi bayangan card
+                    margin: EdgeInsets.symmetric(vertical: 5),
+                    child: ListTile(
+                      title: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+
+                          // Timestamp scan
+                          Text(
+                            timeStamp,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
+                            ),
+                          ),
+
+                          SizedBox(height: 5),
+
+                          // NFC ID yang terbaca
+                          Text(
+                            nfcId,
+                            style: TextStyle(fontSize: 16),
+                          ),
+                        ],
+                      ),
+
+                      // Alternatif tampilan sederhana:
+                      // title: Text(_nfcIds[index])
+                      // leading: Icon(Icons.history)
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+
+          SizedBox(height: 20),
+
+          // ================= TOMBOL CONTROL =================
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+
+              // Tombol mulai scan
+              ElevatedButton(
+                onPressed: _startNFCScan, // Fungsi start scanning
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                      horizontal: 30, vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                child: Text(
+                  "Mulai Scan",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.blue,
+                  ),
+                ),
+              ),
+
+              SizedBox(width: 20), // Spasi antar tombol
+
+              // Tombol stop scan
+              ElevatedButton(
+                onPressed: _stopNFCScan, // Fungsi stop scanning
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                      horizontal: 30, vertical: 15),
+                  backgroundColor: Colors.redAccent, // Warna tombol stop
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                child: Text(
+                  "Stop Scan",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
             // Progress bar
+            
+
             // List nfc yang berhasil dibaca
             // Tombol scan dan stop scanning
           ],
